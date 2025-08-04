@@ -1,0 +1,55 @@
+blueprint:
+  name: Light Toggler
+  description: Toggle light with difference intensity based on the daytime.
+  domain: automation
+  source_url: https://github.com/MistzSoftware/Zigbee-Light-Control-based-on-daytime-for-home-assistant
+  author: MistzSoftware
+  input:
+    button_trigger:
+      name: Interrupteurs
+      description: Selectionnez les interrupteur en charge de la lampe.
+      selector:
+        trigger:
+    light_target:
+      name: Lampe
+      selector:
+        target:
+          entity:
+            domain: light
+
+triggers: !input button_trigger
+
+actions:
+  - if:
+      - condition: time
+        after: "22:00:00"
+        before: "05:00:00"
+    then:
+      - action: light.toggle
+        metadata: {}
+        data:
+          transition: 0
+          brightness_pct: 1
+          color_temp_kelvin: 6500
+        target: !input light_target
+    else:
+      if:
+        - condition: time
+          after: "20:00:00"
+          before: "22:00:00"
+      then:
+        - action: light.toggle
+          metadata: {}
+          data:
+            transition: 0
+            brightness_pct: 25
+            color_temp_kelvin: 6500
+          target: !input light_target
+      else:
+        - action: light.toggle
+          metadata: {}
+          data:
+            transition: 0
+            brightness_pct: 100
+            color_temp_kelvin: 6500
+          target: !input light_target
